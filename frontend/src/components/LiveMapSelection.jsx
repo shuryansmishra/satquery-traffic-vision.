@@ -207,9 +207,9 @@ export default function LiveMapSelection({ mapboxToken, mapStyle, onShowToast })
   // Initialize Mapbox Map
   useEffect(() => {
     if (!mapContainerRef.current) return;
+    if (!mapboxToken) return;
 
-    const token = mapboxToken || "pk.REMOVED_MAPBOX_TOKEN";
-    mapboxgl.accessToken = token;
+    mapboxgl.accessToken = mapboxToken;
 
     try {
       const map = new mapboxgl.Map({
@@ -299,8 +299,7 @@ export default function LiveMapSelection({ mapboxToken, mapStyle, onShowToast })
       return;
     }
 
-    const token = mapboxToken || "pk.REMOVED_MAPBOX_TOKEN";
-    const locDetails = await resolveLocationName(lng, lat, token);
+    const locDetails = await resolveLocationName(lng, lat, mapboxToken);
 
     const custom = {
       name: locDetails.name,
