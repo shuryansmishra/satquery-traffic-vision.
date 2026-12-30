@@ -1,4 +1,6 @@
-# 🛰️ ISRO SatQuery AI — Agentic Multimodal Geospatial Intelligence
+# 🚦 Live Indian Traffic Detection + SatQuery AI
+
+Detects Indian vehicles, including auto-rickshaws, in any road video, inside the browser. The second part, SatQuery AI, answers questions about satellite images.
 
 <div align="center">
 
