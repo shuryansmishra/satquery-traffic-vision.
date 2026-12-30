@@ -1,6 +1,8 @@
 # 🚦 Live Indian Traffic Detection + SatQuery AI
 
-**[Open the live demo](https://shuryansmishra.github.io/satquery-traffic-vision./)** and upload a road video.
+**Try it live and upload a road video:**
+- [Streamlit app](https://satquery-traffic-vision-xuavayhmbedkxzwwgbwsig.streamlit.app): runs on a server and gives you a marked video, counts and test results
+- [Browser version](https://shuryansmishra.github.io/satquery-traffic-vision./): runs on your own computer, so the video is never uploaded
 
 Detects Indian vehicles, including auto-rickshaws, in any road video, inside the browser. The second part, SatQuery AI, answers questions about satellite images.
 
@@ -61,7 +63,7 @@ The model runs on the visitor's own computer through [ONNX Runtime Web](https://
 cd frontend && npm install && npm run dev      # http://localhost:5173
 ```
 
-The [Streamlit version](./streamlit_app) runs the same model on a server. It shows each frame as it is checked, then a marked video and the counts to save:
+The [Streamlit version](./streamlit_app) ([live](https://satquery-traffic-vision-xuavayhmbedkxzwwgbwsig.streamlit.app)) runs the same model on a server. It shows each frame as it is checked, then a marked video and the counts to save:
 
 ```bash
 pip install -r streamlit_app/requirements.txt
