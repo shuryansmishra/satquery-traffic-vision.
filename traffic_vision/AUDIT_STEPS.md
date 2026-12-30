@@ -32,7 +32,7 @@ Read [ANNOTATION_GUIDELINES.md](ANNOTATION_GUIDELINES.md) first.
 
 ## 4. Export and compare
 
-Click **Export**, choose **JSON** (not JSON-MIN or COCO), and send the file to Claude, or run:
+Click **Export**, choose **JSON** (not JSON-MIN or COCO), then run:
 
 ```bash
 python -m traffic_vision.audit_diff your_export.json
