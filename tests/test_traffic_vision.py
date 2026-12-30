@@ -197,6 +197,21 @@ def test_readme_numbers_match_the_saved_metrics():
     ]
     strict, lenient = (detector[f"average_precision_other_vehicles_{k}"] for k in ("count_as_errors", "ignored"))
     expected += [f"| {n.capitalize()} | {strict[n]['ap50_95']:.3f} | {lenient[n]['ap50_95']:.3f} |" for n in strict]
+    trained, browser = metrics["iisc_trained_model"]["by_image_size"], metrics["browser_check"]
+
+    def missed_cell(row):
+        low, high = (round(100 * v) for v in row["missed_share_95ci"])
+        return f"{100 * row['outcomes']['missed'] / row['labels']:.0f}% ({low}-{high}%)"
+
+    for name in ("Three-wheeler", "Two-wheeler", "Truck", "Bus"):
+        before, after = detector["outcomes_by_class"][name], trained["640"]["outcomes_by_class"][name]
+        expected.append(f"| {name} | {before['labels']:,} | {missed_cell(before)} | {missed_cell(after)} |")
+    small_ap, large_ap = (trained[s]["average_precision_car_bus_truck"]["mean"]["ap50_95"] for s in ("640", "1280"))
+    expected += [
+        f"{large_ap:.3f} against {small_ap:.3f}",
+        f"named {trained['640']['outcomes_by_class']['Three-wheeler']['correct_class_share']:.0%} of all of them correctly",
+        f"{browser['matched_at_iou_0.8']} of {browser['python_detections']} detections on {browser['images']} images",
+    ]
     found_share = checks["share_of_mistakes_found"]
     expected += [
         f"| {b}% | {found_share['ranked']['all'][f'review_{b}%']['mean']:.0%} | {found_share['random']['all'][f'review_{b}%']['mean']:.0%} |"

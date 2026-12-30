@@ -1,21 +1,30 @@
-import React, { useState, useEffect } from "react";
+import React, { Suspense, lazy, useState, useEffect } from "react";
 import Navbar from "./components/Navbar.jsx";
-import SingleImageVQA from "./components/SingleImageVQA.jsx";
-import ChangeDetection from "./components/ChangeDetection.jsx";
-import LiveMapSelection from "./components/LiveMapSelection.jsx";
+import TrafficVision from "./traffic/TrafficVision.jsx";
 import LoginModal from "./components/LoginModal.jsx";
 import Toast from "./components/Toast.jsx";
 import { checkHealth } from "./api.js";
 import { auth, onAuthStateChanged, logoutUser } from "./firebase.js";
 
+// Loaded when opened, so the map library does not slow down the first page.
+const SingleImageVQA = lazy(() => import("./components/SingleImageVQA.jsx"));
+const ChangeDetection = lazy(() => import("./components/ChangeDetection.jsx"));
+const LiveMapSelection = lazy(() => import("./components/LiveMapSelection.jsx"));
+
+const SATQUERY_STATUS = {
+  ok: "SatQuery's models are running. They are research prototypes: in our check they gave the same class for every test picture, so don't rely on the answers. Without your own upload, a query uses a generated test picture, not satellite data.",
+  mock: "SatQuery demo mode: this server runs without the ML models, so these answers are generated samples, not real image analysis.",
+  offline: "SatQuery's server is not connected on this site, so questions will not be answered. The traffic page works without it.",
+};
+
 // Read Mapbox token strictly from environment variable (.env file)
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || "";
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState("change_detection"); // Default to Change Detection as in Figma
+  const [activeTab, setActiveTab] = useState("traffic");
   const [toastMessage, setToastMessage] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
-  const [backendStatus, setBackendStatus] = useState("ok");
+  const [backendStatus, setBackendStatus] = useState(""); // "ok", "mock" or "offline" once the server has answered
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
 
@@ -27,11 +36,8 @@ export default function App() {
 
     // Ping backend health
     checkHealth().then((res) => {
-      if (res.status === "ok") {
-        setBackendStatus("ok");
-      } else {
-        setBackendStatus("active");
-      }
+      if (res.status !== "ok") setBackendStatus("offline");
+      else setBackendStatus(res.mock_mode ? "mock" : "ok");
     });
 
     return () => unsubscribe();
@@ -74,6 +80,14 @@ export default function App() {
       {/* Dynamic View Sections with Smooth Animated Transitions */}
       <main style={{ position: "relative", zIndex: 1, flex: 1, display: "flex", flexDirection: "column" }}>
         <div key={activeTab} className="tab-view-enter">
+          {activeTab === "traffic" && (
+            <TrafficVision onShowToast={showToast} onOpenSatQuery={() => { setActiveTab("change_detection"); document.body.scrollTo(0, 0); window.scrollTo(0, 0); }} />
+          )}
+          {activeTab !== "traffic" && SATQUERY_STATUS[backendStatus] && (
+            <p className="satquery-status" role="status">{SATQUERY_STATUS[backendStatus]}</p>
+          )}
+
+          <Suspense fallback={null}>
           {activeTab === "single_vqa" && (
             <SingleImageVQA
               mapboxToken={MAPBOX_TOKEN}
@@ -94,6 +108,7 @@ export default function App() {
               onShowToast={showToast}
             />
           )}
+          </Suspense>
         </div>
       </main>
 

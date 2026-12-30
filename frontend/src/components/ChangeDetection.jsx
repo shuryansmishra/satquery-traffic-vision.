@@ -58,7 +58,7 @@ export default function ChangeDetection({ mapboxToken, onShowToast }) {
   const [t2PreviewUrl, setT2PreviewUrl] = useState(null);
 
   const [activeStepIndex, setActiveStepIndex] = useState(3);
-  const [confidenceScore, setConfidenceScore] = useState("94.2%");
+  const [confidenceScore, setConfidenceScore] = useState("–");
 
   const [messages, setMessages] = useState([
     {
@@ -71,16 +71,16 @@ export default function ChangeDetection({ mapboxToken, onShowToast }) {
       id: 2,
       type: "ai",
       text: "I detected significant urban expansion in the northwest quadrant between T1 (2020) and T2 (2024).",
-      details: ["Change area: 12.4 km²", "Confidence: 94.2%"],
-      time: "10:14 AM",
-      sender: "SatQuery Core",
+      details: ["Change area: 12.4 km²"],
+      time: "Example",
+      sender: "Fixed example, not a result",
     },
   ]);
 
   const defaultTimeline = [
     { title: "Dual Scene Ingest", desc: "Co-registered T1 (2020) and T2 (2024) spatial coordinate rasters", component: "ingestion.preprocessing" },
     { title: "Intent Classification", desc: "Target detected: Urban Expansion & Infrastructure change", component: "LangGraphRouter" },
-    { title: "U-Net Neural Delta", desc: "Extracted differential spectral backscatter and morphological shift", component: "ChangeEngine" },
+    { title: "Siamese Change Model", desc: "Extracted differential spectral backscatter and morphological shift", component: "ChangeEngine" },
     { title: "Overlay Mask Generation", desc: "Rendered high-confidence change boundaries and area extent", component: "EvidenceEngine" },
   ];
 
@@ -331,7 +331,7 @@ export default function ChangeDetection({ mapboxToken, onShowToast }) {
 
       const conf = data.evidence?.confidence != null
         ? `${(data.evidence.confidence * 100).toFixed(1)}%`
-        : (data.confidence ? `${(data.confidence * 100).toFixed(1)}%` : "89.5%");
+        : (data.confidence ? `${(data.confidence * 100).toFixed(1)}%` : "not reported");
       setConfidenceScore(conf);
 
       const changeAreaVal = data.evidence?.change_area_ha != null

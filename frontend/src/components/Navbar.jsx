@@ -30,8 +30,8 @@ export default function Navbar({ activeTab, onTabChange, backendStatus, onOpenLo
           <div className="title-group">
             <div className="brand-frame">
               <h1 className="brand-title">
-                <span className="brand-title-full">ISRO SatQuery AI</span>
-                <span className="brand-title-short">SatQuery AI</span>
+                <span className="brand-title-full">Traffic Vision + SatQuery AI</span>
+                <span className="brand-title-short">Traffic + SatQuery</span>
               </h1>
             </div>
           </div>
@@ -103,6 +103,15 @@ export default function Navbar({ activeTab, onTabChange, backendStatus, onOpenLo
             opacity: sliderStyle.opacity,
           }}
         />
+        <button
+          ref={(el) => (tabsRef.current["traffic"] = el)}
+          className={`nav-tab ${activeTab === "traffic" ? "active" : ""}`}
+          onClick={() => onTabChange("traffic")}
+        >
+          <span className="tab-full">Live Traffic</span>
+          <span className="tab-short">Live Traffic</span>
+          <span className="tab-micro">Traffic</span>
+        </button>
         <button
           ref={(el) => (tabsRef.current["single_vqa"] = el)}
           className={`nav-tab ${activeTab === "single_vqa" ? "active" : ""}`}

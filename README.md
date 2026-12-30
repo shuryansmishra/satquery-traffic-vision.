@@ -29,9 +29,31 @@
 
 ---
 
-> **About this copy.** This repository extends [ISRO SatQuery AI](https://github.com/shuryansmishra/shi2026), a team project for Smart India Hackathon 2026. The original repository and its live site are unchanged. Two parts are new here:
+> **About this copy.** This repository extends [ISRO SatQuery AI](https://github.com/shuryansmishra/shi2026), a team project for Smart India Hackathon 2026. The original repository and its live site are unchanged. New here:
+> - **Live Traffic**, the first page of the app: detects Indian vehicles in an uploaded video, inside the browser
 > - [`traffic_vision/`](./traffic_vision): **annotation QA for Indian traffic images**, using IISc's UVH-26 dataset
 > - [`qa_tools/`](./qa_tools): bounding-box validator and COCO exporter
+
+---
+
+## 🚦 Live Traffic
+
+Upload a road video, use a camera, or play the sample. YOLO11s, trained by [IISc on UVH-26](https://huggingface.co/iisc-aim/UVH-26), marks 14 Indian vehicle classes, including auto-rickshaws. The page counts vehicles in view, dashes doubtful boxes for a person to check, and saves a frame's boxes as COCO JSON.
+
+The model runs on the visitor's own computer through [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/): on the GPU where the browser supports WebGPU, otherwise on the CPU. There is no server to pay for, and the video never leaves the browser. Results and limits are in [`traffic_vision/`](./traffic_vision).
+
+### Put it online
+
+| Host | Steps | SatQuery pages |
+| :--- | :--- | :--- |
+| **GitHub Pages** | Push to `main`. [`pages.yml`](./.github/workflows/pages.yml) tests, builds and publishes the site. If the first run can't switch Pages on, choose **Settings → Pages → Source: GitHub Actions** and re-run it. | Need a server. Set the repository variable `VITE_BACKEND_URL`. |
+| **Vercel** | [Import the repository](https://vercel.com/new) and keep the default settings. | Work in mock mode, with generated sample answers. |
+
+### Run it on your computer
+
+```bash
+cd frontend && npm install && npm run dev      # http://localhost:5173
+```
 
 ---
 
@@ -58,9 +80,9 @@ graph LR
 | Component | Status |
 | :--- | :--- |
 | Qwen2.5-VL-7B-Instruct (VQA, captions, boxes) | **Pretrained**, used as released. A LoRA training script is included, but no adapter weights are. |
-| TinySatCNN, Siamese change network, optical-SAR fusion network | **Custom PyTorch models**, with checkpoints in Git LFS. The repository has **no saved evaluation metrics** for them. |
-| Boxes returned with TinySatCNN | **Rule-based placeholders**: fixed coordinates chosen by words in the question, not detections. |
-| Confidence values | TinySatCNN's is floored at 0.84 and Qwen's is fixed at 0.92, so neither is a calibrated score. |
+| TinySatCNN, Siamese change network, optical-SAR fusion network | **Custom PyTorch models**, with checkpoints in Git LFS. The repository has **no saved evaluation metrics** for them. In a [sanity check](./backend/training/check_checkpoints.py), all three loaded and ran, but each gave [the same class for every test picture](./backend/training/checkpoint_check.json), so their answers should not be relied on. |
+| Boxes returned with TinySatCNN | None. The original returned fixed coordinates chosen by words in the question; this copy removed them. |
+| Confidence values | TinySatCNN reports its own top score (the original raised it to at least 0.84). Qwen's is fixed at 0.92. Neither is calibrated. |
 | SSIM change map, router, evidence object, box validator, COCO exporter | **Deterministic code**, no learned weights. |
 | Vercel deployment | **Mock mode**: [`api/index.py`](./api/index.py) forces synthetic, deterministic output. |
 
@@ -197,7 +219,7 @@ Unlike generic LLM wrappers that treat satellite scenes as standard RGB photos, 
 | **Sensor Fusion** | Optical ResNet-18 + SAR ResNet-18 Dual Encoder | Cross-modal attention fusion between Optical RGB/NIR and SAR C-Band radar. SAR branch up-weighted when cloud cover >40%. | Cloud cover slider, sensor modality badge, multi-spectral band inspector. |
 | **Live Map Explorer** | Mapbox GL JS v3.18.1 | 4-layer style switcher (Satellite, Optical, Dark Radar, Topo), exact coordinates pill display, Indian corridor presets. | Coordinate input boxes (`°N`/`°E`), quick location flyTo, AI analysis trigger. |
 | **Authentication** | Firebase Auth + Cloud Firestore | Google & GitHub SSO popup authentication, automatic profile sync, user query logging, online state tracker. | Lottie 60fps vector animation modal, profile pill in navbar, one-click sign out. |
-| **Zero-Leak Security** | FastAPI Middleware + Pytest | Strict CORS regex for Vercel previews, path traversal sanitization, upload MIME restriction, isolated public storage. | Covered by the 39-test backend suite. |
+| **Zero-Leak Security** | FastAPI Middleware + Pytest | Strict CORS regex for Vercel previews, path traversal sanitization, upload MIME restriction, isolated public storage. | Covered by the 44-test backend suite. |
 | **Cloud GPU Bridge** | Pyngrok + FastAPI + Transformers | 1-Click Google Colab T4/A100 GPU server script connecting live models to local web frontend. | Real-time console logs, instant ngrok webhook connection. |
 
 ---
@@ -546,7 +568,7 @@ curl "http://localhost:8000/health"
 
 ## 🧪 Test Suite & Verification Matrix
 
-SatQuery AI includes a **39-test backend suite** covering security defenses, router dispatching, evidence locking, and geocoding:
+SatQuery AI includes a **44-test backend suite** covering security defenses, router dispatching, evidence locking, and geocoding:
 
 ```bash
 cd backend
@@ -555,7 +577,7 @@ pytest tests/ -v
 
 ```
 ============================= test session starts ==============================
-collected 39 items
+collected 44 items
 
 tests/test_evidence_engine.py::test_evidence_engine_locks_only_known_fields PASSED
 tests/test_evidence_engine.py::test_evidence_engine_defaults_confidence_when_missing PASSED
@@ -572,7 +594,7 @@ tests/test_security.py::test_file_count_boundary_conditions PASSED
 tests/test_security.py::test_cors_preflight_headers PASSED
 
 ... (excerpt)
-============================== 39 passed ==============================
+============================== 44 passed ==============================
 ```
 
 ---
@@ -592,8 +614,8 @@ The application interface is fully responsive across all screen sizes (Mobile, T
 
 ### 1. Clone Repository
 ```bash
-git clone https://github.com/shuryansmishra/shi2026.git
-cd shi2026
+git clone https://github.com/shuryansmishra/satquery-traffic-vision.git
+cd satquery-traffic-vision
 ```
 
 ### 2. Start FastAPI Backend
@@ -620,8 +642,8 @@ Open **[http://localhost:5173](http://localhost:5173)** in your browser!
 
 ### 1-Click Vercel Deployment
 
-1. Go to [Vercel Dashboard](https://vercel.com/new) and import `shuryansmishra/shi2026`.
-2. **Root Directory**: Leave as `./` (Vercel automatically detects the root [`vercel.json`](file:///Users/mylisa/Documents/hackathon/shi2026/vercel.json)).
+1. Go to [Vercel Dashboard](https://vercel.com/new) and import `shuryansmishra/satquery-traffic-vision`.
+2. **Root Directory**: Leave as `./` (Vercel automatically detects the root [`vercel.json`](./vercel.json)).
 3. **Configure Environment Variables**:
    - `VITE_MAPBOX_TOKEN` = `pk.your_mapbox_public_token_here`
    - `VITE_FIREBASE_API_KEY` = `your_firebase_api_key`
@@ -690,7 +712,7 @@ shi2026/
 │   │   ├── train_qwen_vl_lora.py
 │   │   ├── benchmark_modality.py
 │   │   └── evaluate_qwen.py
-│   ├── tests/                   # 39-test backend suite
+│   ├── tests/                   # 44-test backend suite
 │   │   ├── test_security.py     # File validation, CORS & traversal tests
 │   │   ├── test_router.py
 │   │   ├── test_langgraph_router.py

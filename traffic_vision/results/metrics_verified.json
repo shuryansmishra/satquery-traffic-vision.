@@ -1,4 +1,13 @@
 {
+  "browser_check": {
+    "browser_detections": 338,
+    "confidence_threshold": 0.25,
+    "images": 30,
+    "matched_at_iou_0.8": 326,
+    "matched_with_same_class": 325,
+    "python_detections": 326,
+    "runtime": "onnxruntime-web 1.31.1, CPU (WebAssembly), Chromium"
+  },
   "detector": {
     "average_precision_other_vehicles_count_as_errors": {
       "bus": {
@@ -260,6 +269,507 @@
         "motorcycle": 480
       }
     }
+  },
+  "iisc_trained_model": {
+    "by_image_size": {
+      "1280": {
+        "average_precision_car_bus_truck": {
+          "bus": {
+            "ap50": 0.609,
+            "ap50_95": 0.41
+          },
+          "car": {
+            "ap50": 0.806,
+            "ap50_95": 0.592
+          },
+          "mean": {
+            "ap50": 0.588,
+            "ap50_95": 0.392
+          },
+          "truck": {
+            "ap50": 0.349,
+            "ap50_95": 0.174
+          }
+        },
+        "box_precision": 0.717,
+        "found_share": 0.802,
+        "outcomes_by_class": {
+          "Bicycle": {
+            "correct_class_share": 0.556,
+            "labels": 18,
+            "missed_share": 0.389,
+            "missed_share_95ci": [
+              0.167,
+              0.611
+            ],
+            "outcomes": {
+              "Bicycle": 10,
+              "Two-wheeler": 1,
+              "missed": 7
+            }
+          },
+          "Bus": {
+            "correct_class_share": 0.586,
+            "labels": 58,
+            "missed_share": 0.362,
+            "missed_share_95ci": [
+              0.236,
+              0.484
+            ],
+            "outcomes": {
+              "Bus": 34,
+              "LCV": 1,
+              "Tempo-traveller": 2,
+              "missed": 21
+            }
+          },
+          "Hatchback": {
+            "correct_class_share": 0.484,
+            "labels": 188,
+            "missed_share": 0.149,
+            "missed_share_95ci": [
+              0.094,
+              0.205
+            ],
+            "outcomes": {
+              "Bus": 1,
+              "Hatchback": 91,
+              "MUV": 7,
+              "SUV": 24,
+              "Sedan": 34,
+              "Three-wheeler": 1,
+              "Van": 2,
+              "missed": 28
+            }
+          },
+          "LCV": {
+            "correct_class_share": 0.59,
+            "labels": 134,
+            "missed_share": 0.299,
+            "missed_share_95ci": [
+              0.221,
+              0.384
+            ],
+            "outcomes": {
+              "Bus": 1,
+              "LCV": 79,
+              "MUV": 1,
+              "SUV": 3,
+              "Three-wheeler": 2,
+              "Truck": 8,
+              "missed": 40
+            }
+          },
+          "MUV": {
+            "correct_class_share": 0.511,
+            "labels": 45,
+            "missed_share": 0.133,
+            "missed_share_95ci": [
+              0.044,
+              0.244
+            ],
+            "outcomes": {
+              "Hatchback": 4,
+              "MUV": 23,
+              "SUV": 8,
+              "Sedan": 1,
+              "Truck": 1,
+              "Van": 2,
+              "missed": 6
+            }
+          },
+          "Mini-bus": {
+            "correct_class_share": 0.0,
+            "labels": 3,
+            "missed_share": 0.333,
+            "missed_share_95ci": [
+              0.0,
+              1.0
+            ],
+            "outcomes": {
+              "Bus": 2,
+              "missed": 1
+            }
+          },
+          "Others": {
+            "correct_class_share": 0.0,
+            "labels": 2,
+            "missed_share": 1.0,
+            "missed_share_95ci": [
+              1.0,
+              1.0
+            ],
+            "outcomes": {
+              "missed": 2
+            }
+          },
+          "SUV": {
+            "correct_class_share": 0.433,
+            "labels": 97,
+            "missed_share": 0.32,
+            "missed_share_95ci": [
+              0.222,
+              0.42
+            ],
+            "outcomes": {
+              "Hatchback": 11,
+              "MUV": 4,
+              "SUV": 42,
+              "Sedan": 4,
+              "Truck": 2,
+              "Van": 3,
+              "missed": 31
+            }
+          },
+          "Sedan": {
+            "correct_class_share": 0.62,
+            "labels": 108,
+            "missed_share": 0.111,
+            "missed_share_95ci": [
+              0.055,
+              0.171
+            ],
+            "outcomes": {
+              "Hatchback": 17,
+              "MUV": 2,
+              "SUV": 10,
+              "Sedan": 67,
+              "missed": 12
+            }
+          },
+          "Tempo-traveller": {
+            "correct_class_share": 0.636,
+            "labels": 11,
+            "missed_share": 0.273,
+            "missed_share_95ci": [
+              0.0,
+              0.545
+            ],
+            "outcomes": {
+              "LCV": 1,
+              "Tempo-traveller": 7,
+              "missed": 3
+            }
+          },
+          "Three-wheeler": {
+            "correct_class_share": 0.817,
+            "labels": 356,
+            "missed_share": 0.146,
+            "missed_share_95ci": [
+              0.109,
+              0.186
+            ],
+            "outcomes": {
+              "Hatchback": 2,
+              "LCV": 8,
+              "MUV": 1,
+              "Three-wheeler": 291,
+              "Truck": 1,
+              "Two-wheeler": 1,
+              "missed": 52
+            }
+          },
+          "Truck": {
+            "correct_class_share": 0.396,
+            "labels": 101,
+            "missed_share": 0.416,
+            "missed_share_95ci": [
+              0.315,
+              0.51
+            ],
+            "outcomes": {
+              "Bus": 4,
+              "LCV": 14,
+              "Three-wheeler": 1,
+              "Truck": 40,
+              "missed": 42
+            }
+          },
+          "Two-wheeler": {
+            "correct_class_share": 0.817,
+            "labels": 1057,
+            "missed_share": 0.178,
+            "missed_share_95ci": [
+              0.148,
+              0.21
+            ],
+            "outcomes": {
+              "Bicycle": 2,
+              "SUV": 2,
+              "Three-wheeler": 1,
+              "Two-wheeler": 864,
+              "missed": 188
+            }
+          },
+          "Van": {
+            "correct_class_share": 0.5,
+            "labels": 12,
+            "missed_share": 0.083,
+            "missed_share_95ci": [
+              0.0,
+              0.3
+            ],
+            "outcomes": {
+              "Hatchback": 2,
+              "MUV": 3,
+              "Van": 6,
+              "missed": 1
+            }
+          }
+        },
+        "right_class_share_of_found": 0.885
+      },
+      "640": {
+        "average_precision_car_bus_truck": {
+          "bus": {
+            "ap50": 0.705,
+            "ap50_95": 0.57
+          },
+          "car": {
+            "ap50": 0.851,
+            "ap50_95": 0.721
+          },
+          "mean": {
+            "ap50": 0.714,
+            "ap50_95": 0.557
+          },
+          "truck": {
+            "ap50": 0.586,
+            "ap50_95": 0.379
+          }
+        },
+        "box_precision": 0.868,
+        "found_share": 0.805,
+        "outcomes_by_class": {
+          "Bicycle": {
+            "correct_class_share": 0.389,
+            "labels": 18,
+            "missed_share": 0.5,
+            "missed_share_95ci": [
+              0.278,
+              0.722
+            ],
+            "outcomes": {
+              "Bicycle": 7,
+              "Two-wheeler": 2,
+              "missed": 9
+            }
+          },
+          "Bus": {
+            "correct_class_share": 0.655,
+            "labels": 58,
+            "missed_share": 0.328,
+            "missed_share_95ci": [
+              0.2,
+              0.456
+            ],
+            "outcomes": {
+              "Bus": 38,
+              "Tempo-traveller": 1,
+              "missed": 19
+            }
+          },
+          "Hatchback": {
+            "correct_class_share": 0.585,
+            "labels": 188,
+            "missed_share": 0.197,
+            "missed_share_95ci": [
+              0.14,
+              0.261
+            ],
+            "outcomes": {
+              "Bus": 1,
+              "Hatchback": 110,
+              "LCV": 1,
+              "MUV": 5,
+              "SUV": 11,
+              "Sedan": 21,
+              "Van": 2,
+              "missed": 37
+            }
+          },
+          "LCV": {
+            "correct_class_share": 0.731,
+            "labels": 134,
+            "missed_share": 0.194,
+            "missed_share_95ci": [
+              0.134,
+              0.262
+            ],
+            "outcomes": {
+              "LCV": 98,
+              "MUV": 1,
+              "SUV": 1,
+              "Three-wheeler": 4,
+              "Truck": 4,
+              "missed": 26
+            }
+          },
+          "MUV": {
+            "correct_class_share": 0.489,
+            "labels": 45,
+            "missed_share": 0.133,
+            "missed_share_95ci": [
+              0.044,
+              0.244
+            ],
+            "outcomes": {
+              "Hatchback": 8,
+              "MUV": 22,
+              "SUV": 2,
+              "Sedan": 4,
+              "Tempo-traveller": 1,
+              "Van": 2,
+              "missed": 6
+            }
+          },
+          "Mini-bus": {
+            "correct_class_share": 0.333,
+            "labels": 3,
+            "missed_share": 0.0,
+            "missed_share_95ci": [
+              0.0,
+              0.0
+            ],
+            "outcomes": {
+              "Bus": 2,
+              "Mini-bus": 1
+            }
+          },
+          "Others": {
+            "correct_class_share": 0.0,
+            "labels": 2,
+            "missed_share": 1.0,
+            "missed_share_95ci": [
+              1.0,
+              1.0
+            ],
+            "outcomes": {
+              "missed": 2
+            }
+          },
+          "SUV": {
+            "correct_class_share": 0.412,
+            "labels": 97,
+            "missed_share": 0.206,
+            "missed_share_95ci": [
+              0.129,
+              0.295
+            ],
+            "outcomes": {
+              "Hatchback": 19,
+              "MUV": 10,
+              "SUV": 40,
+              "Sedan": 6,
+              "Van": 2,
+              "missed": 20
+            }
+          },
+          "Sedan": {
+            "correct_class_share": 0.574,
+            "labels": 108,
+            "missed_share": 0.185,
+            "missed_share_95ci": [
+              0.11,
+              0.268
+            ],
+            "outcomes": {
+              "Hatchback": 21,
+              "MUV": 1,
+              "SUV": 4,
+              "Sedan": 62,
+              "missed": 20
+            }
+          },
+          "Tempo-traveller": {
+            "correct_class_share": 0.818,
+            "labels": 11,
+            "missed_share": 0.091,
+            "missed_share_95ci": [
+              0.0,
+              0.273
+            ],
+            "outcomes": {
+              "LCV": 1,
+              "Tempo-traveller": 9,
+              "missed": 1
+            }
+          },
+          "Three-wheeler": {
+            "correct_class_share": 0.826,
+            "labels": 356,
+            "missed_share": 0.152,
+            "missed_share_95ci": [
+              0.112,
+              0.194
+            ],
+            "outcomes": {
+              "Hatchback": 2,
+              "LCV": 4,
+              "MUV": 1,
+              "Three-wheeler": 294,
+              "Two-wheeler": 1,
+              "missed": 54
+            }
+          },
+          "Truck": {
+            "correct_class_share": 0.515,
+            "labels": 101,
+            "missed_share": 0.248,
+            "missed_share_95ci": [
+              0.167,
+              0.33
+            ],
+            "outcomes": {
+              "Bus": 2,
+              "LCV": 22,
+              "Truck": 52,
+              "missed": 25
+            }
+          },
+          "Two-wheeler": {
+            "correct_class_share": 0.802,
+            "labels": 1057,
+            "missed_share": 0.196,
+            "missed_share_95ci": [
+              0.169,
+              0.222
+            ],
+            "outcomes": {
+              "Bicycle": 1,
+              "SUV": 1,
+              "Two-wheeler": 848,
+              "missed": 207
+            }
+          },
+          "Van": {
+            "correct_class_share": 0.333,
+            "labels": 12,
+            "missed_share": 0.0,
+            "missed_share_95ci": [
+              0.0,
+              0.0
+            ],
+            "outcomes": {
+              "Hatchback": 4,
+              "LCV": 1,
+              "MUV": 1,
+              "SUV": 1,
+              "Tempo-traveller": 1,
+              "Van": 4
+            }
+          }
+        },
+        "right_class_share_of_found": 0.899
+      }
+    },
+    "caveat": "Trained by IISc on the same cameras as these images; the validation images may have guided their choice of epoch.",
+    "confidence_threshold": 0.25,
+    "images": 200,
+    "labels": 2190,
+    "match_iou": 0.6,
+    "model": "YOLO11s trained on UVH-26 by IISc (iisc-aim/UVH-26, majority-voting labels)",
+    "revision": "4a22412775adb6f97f22735647afee976b4638a0"
   },
   "label_check_experiment": {
     "boxes_to_review_per_run_mean": 936.2,

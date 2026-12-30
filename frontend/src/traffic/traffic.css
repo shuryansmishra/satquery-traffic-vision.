@@ -1,0 +1,82 @@
+.tv { width: 100%; max-width: 1440px; margin: 0 auto; padding-bottom: 24px; color: rgba(0, 0, 0, 0.85); font-size: 14px; line-height: 1.5; }
+.tv h2 { font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; }
+.tv h3 { font-size: 15px; line-height: 1.3; }
+.tv a { color: var(--blue); }
+.tv button { min-height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(0, 0, 0, 0.14); background: #fff; font-weight: 600; font-size: 13px; color: inherit; }
+.tv button:hover { border-color: var(--blue); color: var(--blue); }
+.tv button:disabled { opacity: 0.45; cursor: default; }
+.tv button.tv-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.tv button.tv-primary:hover { background: var(--blue-hover); color: #fff; }
+.tv :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tv input[type="range"] { accent-color: var(--blue); width: 100%; }
+
+.tv-head { padding: 4px 4px 14px; }
+.tv-head p, .tv-results > p { max-width: 78ch; margin-top: 6px; color: rgba(0, 0, 0, 0.68); }
+
+.tv-stage { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.tv-stage.is-dragging .tv-screen { outline: 3px dashed var(--blue); outline-offset: 4px; }
+.tv-screen { position: relative; background: #0d1116; border-radius: 14px; overflow: hidden; min-height: 240px; display: flex; align-items: center; justify-content: center; }
+.tv-screen canvas { display: block; max-width: 100%; max-height: 72vh; }
+/* The canvas shows the frame that was analysed, so boxes always sit on the right vehicle. */
+.tv-screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.tv-screen video.is-hidden { opacity: 0; pointer-events: none; }
+.tv-cover { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; text-align: center; padding: 24px; color: #fff; background: rgba(13, 17, 22, 0.78); }
+.tv-bar { width: min(280px, 70%); height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
+.tv-bar i { display: block; height: 100%; background: #fff; transition: width 0.2s; }
+.tv-controls { display: flex; align-items: center; gap: 12px; padding: 10px 2px 0; }
+.tv .tv-icon { width: 36px; padding: 0; flex: none; display: grid; place-items: center; }
+.tv-time { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13px; }
+.tv-live { font-weight: 600; color: #b3261e; }
+.tv-note { margin-top: 6px; font-size: 13px; color: rgba(0, 0, 0, 0.62); overflow-wrap: anywhere; }
+.tv-problem { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #fdecea; color: #8c1d18; }
+
+.tv-panel, .tv-card, .tv-next { background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 14px; padding: 16px; }
+.tv-panel { display: flex; flex-direction: column; gap: 14px; }
+.tv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tv-actions .tv-primary { flex: 1 1 100%; }
+.tv-actions button:not(.tv-primary) { flex: 1; }
+.tv-total b { font-size: 34px; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.tv-panel ul { list-style: none; }
+.tv-panel li { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.tv-panel li b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.tv-groups i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.25); }
+.tv-classes { font-size: 12.5px; color: rgba(0, 0, 0, 0.62); min-height: 38px; }
+.tv-slider span { display: flex; justify-content: space-between; }
+.tv-review { border-top: 1px solid rgba(0, 0, 0, 0.1); padding-top: 12px; }
+.tv-review h3 { display: flex; justify-content: space-between; }
+.tv-review p { font-size: 12.5px; color: rgba(0, 0, 0, 0.62); margin: 4px 0; }
+.tv-review button { width: 100%; margin-top: 8px; }
+.tv-speed { font-size: 12.5px; color: rgba(0, 0, 0, 0.62); font-variant-numeric: tabular-nums; }
+
+.tv-results { padding: 36px 4px 0; }
+.tv-cards { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-top: 16px; }
+.tv-wide { grid-row: span 2; }
+.tv-card > p { margin-top: 6px; }
+.tv .tv-big { font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; }
+.tv-big small { font-size: 14px; font-weight: 500; letter-spacing: 0; color: rgba(0, 0, 0, 0.62); }
+.tv-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 12px; font-size: 13px; }
+.tv-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.tv-legend i.before, .tv-track.before > i { background: #8a97a5; }
+.tv-legend i.after, .tv-track.after > i { background: var(--blue); }
+.tv-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; align-items: center; padding: 7px 0; }
+.tv-row small { display: block; color: rgba(0, 0, 0, 0.6); }
+.tv-track { position: relative; height: 18px; margin: 3px 42px 3px 0; }
+.tv-track > i { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; }
+.tv-track > em { position: absolute; top: 8px; height: 2px; background: #111; }
+.tv-track > span { position: absolute; top: 0; font-size: 12.5px; line-height: 18px; font-weight: 600; }
+.tv .tv-small { font-size: 12.5px; color: rgba(0, 0, 0, 0.62); max-width: 95ch; margin-top: 10px; }
+.tv-sub { margin-top: 24px; }
+.tv-steps { margin: 8px 0 0 20px; }
+.tv-steps li { padding: 2px 0; }
+.tv-next { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 28px; }
+.tv-foot { padding: 16px 4px 0; font-size: 12.5px; color: rgba(0, 0, 0, 0.62); }
+
+.satquery-status { max-width: 1440px; width: 100%; margin: 0 auto 12px; padding: 9px 14px; border-radius: 10px; font-size: 13px; line-height: 1.45; background: #fff6df; color: #5c4300; border: 1px solid #ecd9a4; }
+
+@media (max-width: 980px) {
+  .tv-stage, .tv-cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .tv-row { grid-template-columns: 96px minmax(0, 1fr); }
+  .tv-next { flex-direction: column; align-items: stretch; }
+}

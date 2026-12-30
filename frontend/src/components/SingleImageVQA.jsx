@@ -26,7 +26,7 @@ export default function SingleImageVQA({ mapboxToken, onShowToast }) {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [loading, setLoading] = useState(false);
   const [activeStepIndex, setActiveStepIndex] = useState(3);
-  const [confidenceScore, setConfidenceScore] = useState("94.2%");
+  const [confidenceScore, setConfidenceScore] = useState("–");
   const [detectedBBox, setDetectedBBox] = useState(null);
 
   const [messages, setMessages] = useState([
@@ -40,9 +40,9 @@ export default function SingleImageVQA({ mapboxToken, onShowToast }) {
       id: 2,
       type: "ai",
       text: "Detected 14 residential building footprints and 3 connecting paved roadways with optimal confidence.",
-      details: ["Buildings: 14", "Roadways: 3", "Confidence: 94.2%"],
-      time: "10:12 AM",
-      sender: "SatQuery Core",
+      details: ["Buildings: 14", "Roadways: 3"],
+      time: "Example",
+      sender: "Fixed example, not a result",
     },
   ]);
 
@@ -300,7 +300,7 @@ export default function SingleImageVQA({ mapboxToken, onShowToast }) {
 
       const conf = data.evidence?.confidence != null
         ? `${(data.evidence.confidence * 100).toFixed(1)}%`
-        : (data.confidence ? `${(data.confidence * 100).toFixed(1)}%` : "94.2%");
+        : (data.confidence ? `${(data.confidence * 100).toFixed(1)}%` : "not reported");
       setConfidenceScore(conf);
       if (data.evidence?.bbox_pixel) {
         setDetectedBBox(data.evidence.bbox_pixel);
@@ -309,7 +309,7 @@ export default function SingleImageVQA({ mapboxToken, onShowToast }) {
       }
       const area = data.evidence?.area_ha
         ? `Area: ${data.evidence.area_ha} ha`
-        : (data.area_ha ? `Scope: ${data.area_ha.toFixed(1)} ha` : "Scope: 24.5 ha");
+        : (data.area_ha ? `Scope: ${data.area_ha.toFixed(1)} ha` : "Area: not reported");
 
       setMessages((prev) => [
         ...prev,
