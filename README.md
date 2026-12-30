@@ -33,6 +33,7 @@ Detects Indian vehicles, including auto-rickshaws, in any road video, inside the
 
 > **About this copy.** This repository extends [ISRO SatQuery AI](https://github.com/shuryansmishra/shi2026), a team project for Smart India Hackathon 2026. The original repository and its live site are unchanged. New here:
 > - **Live Traffic**, the first page of the app: detects Indian vehicles in an uploaded video, inside the browser
+> - [`streamlit_app/`](./streamlit_app): the same detection as a Streamlit app
 > - [`traffic_vision/`](./traffic_vision): **annotation QA for Indian traffic images**, using IISc's UVH-26 dataset
 > - [`qa_tools/`](./qa_tools): bounding-box validator and COCO exporter
 
@@ -42,12 +43,13 @@ Detects Indian vehicles, including auto-rickshaws, in any road video, inside the
 
 Upload a road video, use a camera, or play the sample. YOLO11s, trained by [IISc on UVH-26](https://huggingface.co/iisc-aim/UVH-26), marks 14 Indian vehicle classes, including auto-rickshaws. The page counts vehicles in view, dashes doubtful boxes for a person to check, and saves a frame's boxes as COCO JSON.
 
-The model runs on the visitor's own computer through [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/): on the GPU where the browser supports WebGPU, otherwise on the CPU. There is no server to pay for, and the video never leaves the browser. Results and limits are in [`traffic_vision/`](./traffic_vision).
+The model runs on the visitor's own computer through [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/): on the GPU where the browser supports WebGPU, otherwise on the CPU. There is no server to pay for, and the video never leaves the browser. (The Streamlit version is different: it sends the video to its server.) Results and limits are in [`traffic_vision/`](./traffic_vision).
 
 ### Put it online
 
 | Host | Steps | SatQuery pages |
 | :--- | :--- | :--- |
+| **Streamlit** | On [share.streamlit.io](https://share.streamlit.io), choose **Create app**, pick this repository and set the main file to `streamlit_app/app.py`. | A summary page that links to the original site. |
 | **GitHub Pages** | Push to `main`. [`pages.yml`](./.github/workflows/pages.yml) tests, builds and publishes the site. If the first run can't switch Pages on, choose **Settings → Pages → Source: GitHub Actions** and re-run it. | Need a server. Set the repository variable `VITE_BACKEND_URL`. |
 | **Vercel** | [Import the repository](https://vercel.com/new) and keep the default settings. | Work in mock mode, with generated sample answers. |
 
@@ -55,6 +57,13 @@ The model runs on the visitor's own computer through [ONNX Runtime Web](https://
 
 ```bash
 cd frontend && npm install && npm run dev      # http://localhost:5173
+```
+
+The [Streamlit version](./streamlit_app) runs the same model on a server. It shows each frame as it is checked, then a marked video and the counts to save:
+
+```bash
+pip install -r streamlit_app/requirements.txt
+streamlit run streamlit_app/app.py             # http://localhost:8501
 ```
 
 ---
