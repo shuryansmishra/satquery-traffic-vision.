@@ -29,6 +29,12 @@
 
 ---
 
+> **About this copy.** This repository extends [ISRO SatQuery AI](https://github.com/shuryansmishra/shi2026), a team project for Smart India Hackathon 2026. The original repository and its live site are unchanged. Two parts are new here:
+> - [`traffic_vision/`](./traffic_vision): **annotation QA for Indian traffic images**, using IISc's UVH-26 dataset
+> - [`qa_tools/`](./qa_tools): bounding-box validator and COCO exporter
+
+---
+
 ## 🔎 Vision Pipeline at a Glance
 
 SatQuery routes satellite images to one of three vision engines, collects their output in one evidence object, and turns it into an answer with an execution trace. A separate tool, [`qa_tools/`](./qa_tools), checks bounding boxes and exports them to COCO.
@@ -709,7 +715,8 @@ shi2026/
 │   ├── vercel.json              # SPA client routing configuration
 │   └── vite.config.js
 ├── qa_tools/                    # Bounding-box validator and COCO exporter
-├── tests/                       # Tests for qa_tools (run from the repository root)
+├── traffic_vision/              # Annotation QA for Indian traffic images
+├── tests/                       # Tests for qa_tools and traffic_vision (run from the repository root)
 ├── run_demo.sh                  # Quick-launch bash script for fullstack dev
 └── README.md                    # System documentation
 ```

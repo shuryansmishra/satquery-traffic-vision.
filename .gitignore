@@ -63,3 +63,4 @@ backend/.env.*
 *.sln
 *.swp
 .DS_Store
+traffic_vision/.cache/

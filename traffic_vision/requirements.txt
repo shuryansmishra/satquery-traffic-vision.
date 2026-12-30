@@ -1,0 +1,5 @@
+# Tested on Python 3.12. The SatQuery app does not need these packages.
+ultralytics-opencv-headless==8.4.267
+pycocotools==2.0.11
+matplotlib==3.11.2
+pydantic>=2.9.2
