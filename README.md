@@ -1,5 +1,7 @@
 # 🚦 Live Indian Traffic Detection + SatQuery AI
 
+**[Open the live demo](https://shuryansmishra.github.io/satquery-traffic-vision./)** and upload a road video.
+
 Detects Indian vehicles, including auto-rickshaws, in any road video, inside the browser. The second part, SatQuery AI, answers questions about satellite images.
 
 <div align="center">
@@ -50,7 +52,7 @@ The model runs on the visitor's own computer through [ONNX Runtime Web](https://
 | Host | Steps | SatQuery pages |
 | :--- | :--- | :--- |
 | **Streamlit** | On [share.streamlit.io](https://share.streamlit.io), choose **Create app**, pick this repository and set the main file to `streamlit_app/app.py`. | A summary page that links to the original site. |
-| **GitHub Pages** | Push to `main`. [`pages.yml`](./.github/workflows/pages.yml) tests, builds and publishes the site. If the first run can't switch Pages on, choose **Settings → Pages → Source: GitHub Actions** and re-run it. | Need a server. Set the repository variable `VITE_BACKEND_URL`. |
+| **GitHub Pages** | Push to `main`. [`pages.yml`](./.github/workflows/pages.yml) tests and builds the site, then puts it on the `gh-pages` branch, which GitHub serves. | Need a server. Set the repository variable `VITE_BACKEND_URL`. |
 | **Vercel** | [Import the repository](https://vercel.com/new) and keep the default settings. | Work in mock mode, with generated sample answers. |
 
 ### Run it on your computer

@@ -8,9 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
@@ -19,9 +17,6 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,11 +34,14 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}/
           VITE_BACKEND_URL: ${{ vars.VITE_BACKEND_URL }}
           VITE_MAPBOX_TOKEN: ${{ vars.VITE_MAPBOX_TOKEN }}
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: frontend/dist
-      - id: deploy
-        uses: actions/deploy-pages@v4
+      # The site is served from the gh-pages branch, which holds only the built files.
+      - name: Publish to the gh-pages branch
+        run: |
+          name="$(git log -1 --format=%an)"
+          email="$(git log -1 --format=%ae)"
+          cd frontend/dist
+          touch .nojekyll
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="$name" -c user.email="$email" commit -qm "Publish ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gh-pages
