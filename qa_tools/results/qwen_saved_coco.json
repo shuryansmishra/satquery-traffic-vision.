@@ -1,0 +1,136 @@
+{
+  "images": [
+    {
+      "id": 1,
+      "file_name": "saved_sample_01",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "id": 2,
+      "file_name": "saved_sample_02",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "id": 3,
+      "file_name": "saved_sample_03",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "id": 4,
+      "file_name": "saved_sample_04",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "id": 5,
+      "file_name": "saved_sample_05",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "id": 6,
+      "file_name": "saved_sample_06",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "id": 7,
+      "file_name": "saved_sample_07",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "id": 8,
+      "file_name": "saved_sample_08",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "id": 9,
+      "file_name": "saved_sample_09",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "id": 10,
+      "file_name": "saved_sample_10",
+      "width": 120,
+      "height": 120
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "image_id": 4,
+      "category_id": 2,
+      "bbox": [
+        57.6,
+        8.4,
+        18.0,
+        15.6
+      ],
+      "area": 280.8,
+      "iscrowd": 0,
+      "segmentation": []
+    },
+    {
+      "id": 2,
+      "image_id": 5,
+      "category_id": 2,
+      "bbox": [
+        54.0,
+        43.2,
+        6.0,
+        4.8
+      ],
+      "area": 28.8,
+      "iscrowd": 0,
+      "segmentation": []
+    },
+    {
+      "id": 3,
+      "image_id": 7,
+      "category_id": 2,
+      "bbox": [
+        90.0,
+        54.0,
+        18.0,
+        18.0
+      ],
+      "area": 324.0,
+      "iscrowd": 0,
+      "segmentation": []
+    },
+    {
+      "id": 4,
+      "image_id": 8,
+      "category_id": 2,
+      "bbox": [
+        90.0,
+        57.6,
+        28.8,
+        20.4
+      ],
+      "area": 587.52,
+      "iscrowd": 0,
+      "segmentation": []
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "agro-forestry areas"
+    },
+    {
+      "id": 2,
+      "name": "land cover instance"
+    },
+    {
+      "id": 3,
+      "name": "largest continuous region of permanent crops"
+    }
+  ]
+}

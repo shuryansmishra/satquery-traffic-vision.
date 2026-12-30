@@ -29,6 +29,94 @@
 
 ---
 
+## 🔎 Vision Pipeline at a Glance
+
+SatQuery routes satellite images to one of three vision engines, collects their output in one evidence object, and turns it into an answer with an execution trace. A separate tool, [`qa_tools/`](./qa_tools), checks bounding boxes and exports them to COCO.
+
+```mermaid
+graph LR
+    IMG[GeoTIFF / PNG / JPEG] --> ROUTE{LangGraph router}
+    ROUTE -->|1 image| SINGLE[Single-image engine]
+    ROUTE -->|2 dates| CHANGE[Change engine]
+    ROUTE -->|optical + SAR| FUSION[Fusion engine]
+    SINGLE --> EVID[Evidence object]
+    CHANGE --> EVID
+    FUSION --> EVID
+    EVID --> ANS[Answer + trace]
+    ANNOT[Boxes to audit] --> QA[Box validator]
+    QA --> COCO[COCO JSON + issue report]
+```
+
+### What is pretrained, custom, rule-based or mocked
+
+| Component | Status |
+| :--- | :--- |
+| Qwen2.5-VL-7B-Instruct (VQA, captions, boxes) | **Pretrained**, used as released. A LoRA training script is included, but no adapter weights are. |
+| TinySatCNN, Siamese change network, optical-SAR fusion network | **Custom PyTorch models**, with checkpoints in Git LFS. The repository has **no saved evaluation metrics** for them. |
+| Boxes returned with TinySatCNN | **Rule-based placeholders**: fixed coordinates chosen by words in the question, not detections. |
+| Confidence values | TinySatCNN's is floored at 0.84 and Qwen's is fixed at 0.92, so neither is a calibrated score. |
+| SSIM change map, router, evidence object, box validator, COCO exporter | **Deterministic code**, no learned weights. |
+| Vercel deployment | **Mock mode**: [`api/index.py`](./api/index.py) forces synthetic, deterministic output. |
+
+### Measured box quality (pretrained Qwen, no fine-tuning)
+
+Saved in cells 55-60 (counting from 0) of [`SatQuery_Preprocessing (5).ipynb`](<./SatQuery_Preprocessing (5).ipynb>), on 40 validation samples from a BigEarthNet-based VQA subset:
+
+| Metric | Value |
+| :--- | :--- |
+| Answers with a parseable box | 29 of 40 |
+| Mean IoU (a missing box counts as 0) | 0.11 |
+| Median IoU | 0.00 |
+| IoU ≥ 0.50 | 7.5% |
+
+This is a weak baseline from a small sample. The notebook also clamps coordinates to 0-1 before scoring, which hides answers given in pixels.
+
+### Bounding-box QA
+
+The validator takes `[ymin, xmin, ymax, xmax]` boxes, in pixels or normalized, and flags problems without changing the boxes:
+
+| Check | Default rule |
+| :--- | :--- |
+| Out of bounds | any coordinate outside the image |
+| Inverted or zero size | `ymax <= ymin` or `xmax <= xmin` |
+| Too small | under 0.1% of the image area |
+| Duplicate | same image and class, IoU above 0.85 |
+| Class conflict | same image, IoU above 0.85, different class |
+| Low confidence | score below 0.25, when a score is given |
+
+The backend itself returns normalized `[x1, y1, x2, y2]`; convert with `xyxy_to_yxyx`. The app does not call this tool yet.
+
+```python
+from qa_tools.coco_exporter import to_coco, write_json
+from qa_tools.qa_bbox_validator import BoxAnnotation, ImageInfo, QAConfig, validate_boxes
+
+images = [ImageInfo(image_id="frame_01", width=1280, height=720, file_name="frame_01.jpg")]
+boxes = [BoxAnnotation(box_id="b1", image_id="frame_01", label="auto-rickshaw",
+                       bbox=(210, 400, 480, 690), score=0.71)]
+
+report = validate_boxes(images, boxes, QAConfig(min_confidence=0.3))
+coco, skipped = to_coco(images, boxes, report)
+write_json(coco, "annotations.json")
+```
+
+**Example on real model output.** The notebook printed the raw text of 10 Qwen answers. Running the validator on them, with no new inference, gives:
+
+| Saved Qwen answers | Count |
+| :--- | :--- |
+| Total | 10 |
+| No box (only a point was returned) | 4 |
+| Out of bounds (pixel values instead of 0-1) | 2 |
+| Passed and exported to COCO | 4 |
+
+Passing means that a box is well formed, not that it is correct. The 10 matching reference boxes raised no flags. Results: [`qwen_saved_qa.json`](./qa_tools/results/qwen_saved_qa.json) and [`qwen_saved_coco.json`](./qa_tools/results/qwen_saved_coco.json). To reproduce them, from the repository root:
+
+```bash
+python -m qa_tools.demo_saved_qwen
+pytest tests/test_qa_bbox_validator.py -q
+```
+
+---
+
 ## 📌 Executive Summary
 
 **SatQuery AI** is an enterprise-grade Earth Observation (EO) intelligence platform engineered for **ISRO Space Technology** applications. It bridges multi-spectral satellite imagery (Cartosat-2S, LISS-IV, Sentinel-2 Optical RGB/NIR/SWIR, and RISAT/Sentinel-1 SAR Radar) with Vision-Language Models (VLMs) and deep computer vision engines.
@@ -36,7 +124,7 @@
 Unlike generic LLM wrappers that treat satellite scenes as standard RGB photos, SatQuery AI implements:
 1. **Agentic Router (LangGraph)**: Multi-spectral modality detection, intent classification, and dynamic graph dispatch.
 2. **Specialized Vision Engines**: PyTorch Siamese CNNs, SSIM difference mapping, and Optical-SAR Cross-Attention Fusion.
-3. **Strict Evidence Engine (Hallucination Firewall)**: Mathematically locks quantitative facts (area in km², bounding boxes, confidence scores) before natural language synthesis.
+3. **Strict Evidence Engine (Hallucination Firewall)**: Collects quantitative facts (area in hectares, bounding boxes, confidence scores) in one structured object before natural language synthesis.
 4. **Cloud-Synced Workspace (Firebase Auth & Firestore)**: Secure Google/GitHub SSO, session persistence, and researcher analytics.
 5. **GPU Acceleration Bridge**: Seamless connection to high-end GPU runtimes (T4/A100) via Google Colab & ngrok.
 
@@ -56,6 +144,7 @@ Unlike generic LLM wrappers that treat satellite scenes as standard RGB photos, 
 ## 📑 Table of Contents
 
 - [🛰️ ISRO SatQuery AI — Agentic Multimodal Geospatial Intelligence](#️-isro-satquery-ai--agentic-multimodal-geospatial-intelligence)
+  - [🔎 Vision Pipeline at a Glance](#-vision-pipeline-at-a-glance)
   - [📌 Executive Summary](#-executive-summary)
   - [📸 Platform Showcase](#-platform-showcase)
   - [📑 Table of Contents](#-table-of-contents)
@@ -97,12 +186,12 @@ Unlike generic LLM wrappers that treat satellite scenes as standard RGB photos, 
 
 | Feature Module | Technology Stack | Capabilities & Highlights | Interactive Elements |
 | :--- | :--- | :--- | :--- |
-| **Single Image VQA** | Qwen 2.5-VL / Claude 3.5 / PyTorch | Visual question answering, target counting, spatial grounding `[ymin, xmin, ymax, xmax]`, GeoTIFF raster slicing. | Dynamic chat drawer, zoom/pan telemetry, preset corridor chips, coordinate search. |
-| **Change Detection** | Siamese Difference CNN + SSIM | Bi-temporal image comparison (T1 vs T2), pixel delta probability mapping, Otsu thresholding, area calculation in km². | Dual Mapbox split viewports, synchronized pan/zoom lock toggle, opacity overlay slider (0-100%). |
-| **Sensor Fusion** | Optical ViT + SAR ResNet Dual Encoder | Cross-modal attention fusion between Optical RGB/NIR and SAR C-Band radar. Auto-switch when cloud cover >40%. | Cloud cover slider, sensor modality badge, multi-spectral band inspector. |
+| **Single Image VQA** | Qwen 2.5-VL / Claude 3.5 / PyTorch | Visual question answering, target counting, spatial grounding (normalized `[x1, y1, x2, y2]`), GeoTIFF raster slicing. | Dynamic chat drawer, zoom/pan telemetry, preset corridor chips, coordinate search. |
+| **Change Detection** | Siamese Difference CNN + SSIM | Bi-temporal image comparison (T1 vs T2), SSIM difference mapping, fixed 0.35 threshold, area estimate in hectares. | Dual Mapbox split viewports, synchronized pan/zoom lock toggle, opacity overlay slider (0-100%). |
+| **Sensor Fusion** | Optical ResNet-18 + SAR ResNet-18 Dual Encoder | Cross-modal attention fusion between Optical RGB/NIR and SAR C-Band radar. SAR branch up-weighted when cloud cover >40%. | Cloud cover slider, sensor modality badge, multi-spectral band inspector. |
 | **Live Map Explorer** | Mapbox GL JS v3.18.1 | 4-layer style switcher (Satellite, Optical, Dark Radar, Topo), exact coordinates pill display, Indian corridor presets. | Coordinate input boxes (`°N`/`°E`), quick location flyTo, AI analysis trigger. |
 | **Authentication** | Firebase Auth + Cloud Firestore | Google & GitHub SSO popup authentication, automatic profile sync, user query logging, online state tracker. | Lottie 60fps vector animation modal, profile pill in navbar, one-click sign out. |
-| **Zero-Leak Security** | FastAPI Middleware + Pytest | Strict CORS regex for Vercel previews, path traversal sanitization, upload MIME restriction, isolated public storage. | Verified with 37 automated unit & security tests. |
+| **Zero-Leak Security** | FastAPI Middleware + Pytest | Strict CORS regex for Vercel previews, path traversal sanitization, upload MIME restriction, isolated public storage. | Covered by the 39-test backend suite. |
 | **Cloud GPU Bridge** | Pyngrok + FastAPI + Transformers | 1-Click Google Colab T4/A100 GPU server script connecting live models to local web frontend. | Real-time console logs, instant ngrok webhook connection. |
 
 ---
@@ -166,7 +255,7 @@ SatQuery AI's architecture enforces strict separation of concerns across present
 
 ### 1. Single-Image Geospatial VQA
 - **Visual Question Answering**: Natural language questions about satellite scenes (e.g., *"How many cargo vessels and storage tanks are present in this port sector?"*).
-- **Spatial Grounding**: Extracts bounding boxes (`[ymin, xmin, ymax, xmax]`) for identified structures.
+- **Spatial Grounding**: Returns a normalized `[x1, y1, x2, y2]` box. Only the Qwen path predicts it from the image.
 - **Preset Telemetry**: Instant viewport jump (`flyTo`) for key Indian strategic corridors (Delhi NCR, Mumbai Port, Bengaluru Tech Corridor, Chilika Wetland, Punjab Farmlands).
 - **Multi-Format Ingestion**: Upload GeoTIFF (`.tif`, `.tiff`), High-Res JPEG, or PNG images with automatic coordinate projection (EPSG:32644 / WGS84).
 
@@ -174,7 +263,7 @@ SatQuery AI's architecture enforces strict separation of concerns across present
 - **Dual Synchronized Mapbox Viewports**: Compare baseline T1 (e.g. Pre-Flood/2020) against target T2 (e.g. Post-Flood/2024).
 - **Linked Pan/Zoom Toggle**: Synchronized panning and zoom navigation with one-click independent view unlock.
 - **Vector Change Overlays**: Real-time visual delta mask with variable opacity slider (0% to 100%).
-- **Quantitative Metrics**: Instant measurement of land-use transformation, building growth, and flood inundation extent (in km²).
+- **Quantitative Metrics**: Instant measurement of land-use transformation, building growth, and flood inundation extent (in hectares).
 
 ### 3. Optical-SAR Cross-Modal Attention Fusion
 - **All-Weather Cloud Penetration**: Fuses optical RGB imagery with Synthetic Aperture Radar (SAR C-Band / L-Band).
@@ -244,9 +333,9 @@ graph LR
     CVA --> DeltaMap[Pixel Delta Probability Map]:::math
     SSIM --> DeltaMap
 
-    DeltaMap --> Thresh[Adaptive Otsu Thresholding > 0.35]:::math
+    DeltaMap --> Thresh[Fixed Threshold 0.35]:::math
     Thresh --> Mask[Vector Difference Overlay PNG]:::out
-    Thresh --> Metrics[Area Calculation km² & Confidence Score]:::out
+    Thresh --> Metrics[Area Estimate in Hectares & Confidence Score]:::out
 ```
 
 ---
@@ -259,7 +348,7 @@ graph TD
     classDef sar fill:#4C1D95,stroke:#C084FC,stroke-width:2px,color:#fff;
     classDef fuse fill:#0F766E,stroke:#2DD4BF,stroke-width:2px,color:#fff;
 
-    OptImg[Sentinel-2 / LISS Optical RGB+NIR]:::opt --> OptEncoder[Optical ViT Encoder]:::opt
+    OptImg[Sentinel-2 / LISS Optical RGB+NIR]:::opt --> OptEncoder[Optical ResNet-18 Encoder]:::opt
     SARImg[RISAT / Sentinel-1 SAR C-Band]:::sar --> SAREncoder[SAR ResNet Encoder]:::sar
 
     OptEncoder --> CloudCheck{Cloud Cover > 40%?}:::fuse
@@ -333,7 +422,7 @@ SatQuery AI includes standalone training and evaluation scripts for satellite VQ
 
 For development, UI testing, or offline presentations:
 - Set `VQA_MOCK_MODE=True` in `backend/.env`.
-- The system produces realistic, deterministic responses with exact bounding boxes, change masks, and step-by-step reasoning traces with 0 GPU or API key requirements.
+- The system produces realistic, deterministic **synthetic** responses, change masks and execution traces, with no GPU or API key. These are not model predictions.
 
 ---
 
@@ -353,6 +442,8 @@ SatQuery AI is hardened according to strict enterprise and hackathon evaluation 
 ---
 
 ## 📡 API Specification & cURL Playbook
+
+> The responses below are **illustrative examples**, not measured results. Their areas and confidence values are made up, and the field names are simplified. See [`backend/models/schemas.py`](./backend/models/schemas.py) for the real response schema.
 
 <details open>
 <summary><h3><code>POST /api/query</code> — Multimodal Query Execution</h3></summary>
@@ -449,7 +540,7 @@ curl "http://localhost:8000/health"
 
 ## 🧪 Test Suite & Verification Matrix
 
-SatQuery AI includes a **37-test automated verification suite** covering security defenses, router dispatching, evidence locking, and geocoding:
+SatQuery AI includes a **39-test backend suite** covering security defenses, router dispatching, evidence locking, and geocoding:
 
 ```bash
 cd backend
@@ -458,23 +549,24 @@ pytest tests/ -v
 
 ```
 ============================= test session starts ==============================
-collected 37 items
+collected 39 items
 
-tests/test_evidence_engine.py::test_evidence_engine_locks_only_known_fields PASSED  [ 2%]
-tests/test_evidence_engine.py::test_evidence_engine_defaults_confidence_when_missing PASSED [ 5%]
-tests/test_langgraph_router.py::TestIntentScoring::test_change_keywords_score_high PASSED [ 8%]
-tests/test_langgraph_router.py::TestIntentClassifierNode::test_returns_intent_scores_and_primary PASSED [ 18%]
-tests/test_location_resolver.py::test_geocode_offline_fallbacks PASSED              [ 56%]
-tests/test_location_resolver.py::test_api_query_by_location_endpoint PASSED         [ 70%]
-tests/test_router.py::test_two_optical_images_route_to_change_detection PASSED     [ 75%]
-tests/test_security.py::test_reject_malicious_file_extension PASSED                 [ 86%]
-tests/test_security.py::test_accept_valid_image_extension PASSED                    [ 89%]
-tests/test_security.py::test_path_traversal_filename_sanitization PASSED            [ 91%]
-tests/test_security.py::test_static_directory_traversal_prevention PASSED          [ 94%]
-tests/test_security.py::test_file_count_boundary_conditions PASSED                  [ 97%]
-tests/test_security.py::test_cors_preflight_headers PASSED                          [100%]
+tests/test_evidence_engine.py::test_evidence_engine_locks_only_known_fields PASSED
+tests/test_evidence_engine.py::test_evidence_engine_defaults_confidence_when_missing PASSED
+tests/test_langgraph_router.py::TestIntentScoring::test_change_keywords_score_high PASSED
+tests/test_langgraph_router.py::TestIntentClassifierNode::test_returns_intent_scores_and_primary PASSED
+tests/test_location_resolver.py::test_geocode_offline_fallbacks PASSED
+tests/test_location_resolver.py::test_api_query_by_location_endpoint PASSED
+tests/test_router.py::test_two_optical_images_route_to_change_detection PASSED
+tests/test_security.py::test_reject_malicious_file_extension PASSED
+tests/test_security.py::test_accept_valid_image_extension PASSED
+tests/test_security.py::test_path_traversal_filename_sanitization PASSED
+tests/test_security.py::test_static_directory_traversal_prevention PASSED
+tests/test_security.py::test_file_count_boundary_conditions PASSED
+tests/test_security.py::test_cors_preflight_headers PASSED
 
-======================== 37 passed, 8 warnings in 3.57s ========================
+... (excerpt)
+============================== 39 passed ==============================
 ```
 
 ---
@@ -592,7 +684,7 @@ shi2026/
 │   │   ├── train_qwen_vl_lora.py
 │   │   ├── benchmark_modality.py
 │   │   └── evaluate_qwen.py
-│   ├── tests/                   # 37-test automated verification suite
+│   ├── tests/                   # 39-test backend suite
 │   │   ├── test_security.py     # File validation, CORS & traversal tests
 │   │   ├── test_router.py
 │   │   ├── test_langgraph_router.py
@@ -616,6 +708,8 @@ shi2026/
 │   ├── package.json
 │   ├── vercel.json              # SPA client routing configuration
 │   └── vite.config.js
+├── qa_tools/                    # Bounding-box validator and COCO exporter
+├── tests/                       # Tests for qa_tools (run from the repository root)
 ├── run_demo.sh                  # Quick-launch bash script for fullstack dev
 └── README.md                    # System documentation
 ```

@@ -1,0 +1,99 @@
+{
+  "source": {
+    "notebook": "SatQuery_Preprocessing (5).ipynb",
+    "cell_index": 61,
+    "model": "Qwen/Qwen2.5-VL-7B-Instruct (pretrained, 4-bit, not fine-tuned)",
+    "note": "Satellite patches, first 10 of 40 validation samples. The model gave no confidence scores."
+  },
+  "answers": 10,
+  "answers_without_a_box": [
+    {
+      "image_id": "saved_sample_02",
+      "source": "qwen",
+      "raw_answer": "[0.06, 0.63]"
+    },
+    {
+      "image_id": "saved_sample_06",
+      "source": "qwen",
+      "raw_answer": "[0.17, 0.38]"
+    },
+    {
+      "image_id": "saved_sample_09",
+      "source": "qwen",
+      "raw_answer": "[0.85, 0.75]"
+    },
+    {
+      "image_id": "saved_sample_10",
+      "source": "qwen",
+      "raw_answer": "[0.25, 0.93]"
+    }
+  ],
+  "predictions": {
+    "config": {
+      "min_area_fraction": 0.001,
+      "duplicate_iou": 0.85,
+      "min_confidence": 0.25
+    },
+    "total_boxes": 6,
+    "flagged_boxes": 2,
+    "issue_counts": {
+      "out_of_bounds": 2,
+      "inverted_or_zero_size": 0,
+      "too_small": 0,
+      "duplicate": 0,
+      "class_conflict": 0,
+      "low_confidence": 0
+    },
+    "issues": [
+      {
+        "code": "out_of_bounds",
+        "box_id": "saved_sample_01_qwen",
+        "image_id": "saved_sample_01",
+        "detail": "[0.0, 0.0, 476.0, 476.0] (normalized) lies outside the image",
+        "related_box_id": null
+      },
+      {
+        "code": "out_of_bounds",
+        "box_id": "saved_sample_03_qwen",
+        "image_id": "saved_sample_03",
+        "detail": "[228.0, 345.0, 390.0, 476.0] (normalized) lies outside the image",
+        "related_box_id": null
+      }
+    ]
+  },
+  "exported_to_coco": 4,
+  "skipped_in_coco": [
+    {
+      "box_id": "saved_sample_01_qwen",
+      "image_id": "saved_sample_01",
+      "reasons": [
+        "out_of_bounds"
+      ]
+    },
+    {
+      "box_id": "saved_sample_03_qwen",
+      "image_id": "saved_sample_03",
+      "reasons": [
+        "out_of_bounds"
+      ]
+    }
+  ],
+  "reference_boxes": {
+    "config": {
+      "min_area_fraction": 0.001,
+      "duplicate_iou": 0.85,
+      "min_confidence": 0.25
+    },
+    "total_boxes": 10,
+    "flagged_boxes": 0,
+    "issue_counts": {
+      "out_of_bounds": 0,
+      "inverted_or_zero_size": 0,
+      "too_small": 0,
+      "duplicate": 0,
+      "class_conflict": 0,
+      "low_confidence": 0
+    },
+    "issues": []
+  }
+}
